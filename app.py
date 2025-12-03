@@ -45,14 +45,16 @@ class Vote(db.Model):
     election_id = db.Column(db.Integer, db.ForeignKey('election.id'), nullable=False)
 
 # Create DB and seed admin if missing
-@app.before_first_request
+# NOTE: Flask 3 removed before_first_request in some contexts; use before_serving for startup tasks.
+@app.before_serving
 def init_db():
-    db.create_all()
-    admin = User.query.filter_by(username='admin').first()
-    if not admin:
-        admin = User(username='admin', password_hash=generate_password_hash('admin'), is_admin=True)
-        db.session.add(admin)
-        db.session.commit()
+    with app.app_context():
+        db.create_all()
+        admin = User.query.filter_by(username='admin').first()
+        if not admin:
+            admin = User(username='admin', password_hash=generate_password_hash('admin'), is_admin=True)
+            db.session.add(admin)
+            db.session.commit()
 
 # Auth helpers
 def current_user():
