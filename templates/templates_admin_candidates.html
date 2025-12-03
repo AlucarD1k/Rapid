@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Кандидаты — {{ election.title }}</h4>
+<form method="post" class="row g-2 mb-3">
+  <div class="col-auto"><input name="name" class="form-control" placeholder="Имя кандидата"></div>
+  <div class="col-auto"><button class="btn btn-primary">Добавить</button></div>
+</form>
+<ul class="list-group">
+  {% for c in election.candidates %}
+    <li class="list-group-item">{{ c.name }}</li>
+  {% else %}
+    <li class="list-group-item text-muted">Нет кандидатов</li>
+  {% endfor %}
+</ul>
+<a class="btn btn-link mt-3" href="{{ url_for('admin_dashboard') }}">Назад</a>
+{% endblock %}

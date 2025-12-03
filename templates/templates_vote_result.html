@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Текущая таблица — {{ election.title }}</h4>
+<table class="table">
+  <thead><tr><th>Кандидат</th><th>Очки</th><th>Первые места</th></tr></thead>
+  <tbody>
+    {% for row in table %}
+      <tr>
+        <td>{{ row.candidate.name }}</td>
+        <td>{{ row.points }}</td>
+        <td>{{ row.firsts }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Пока нет голосов</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

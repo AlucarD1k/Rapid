@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Создать голосование</h4>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">Название</label>
+    <input name="title" class="form-control" required>
+  </div>
+  <button class="btn btn-primary">Создать</button>
+  <a class="btn btn-link" href="{{ url_for('admin_dashboard') }}">Отмена</a>
+</form>
+{% endblock %}

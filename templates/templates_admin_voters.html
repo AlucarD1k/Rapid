@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Голосующие — {{ election.title }}</h4>
+<form method="post" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="username" class="form-control" placeholder="Логин"></div>
+  <div class="col-md-4"><input name="password" class="form-control" placeholder="Пароль" type="password"></div>
+  <div class="col-auto"><button class="btn btn-primary">Добавить</button></div>
+</form>
+<ul class="list-group">
+  {% for v in election.voters %}
+    <li class="list-group-item">{{ v.username }} {% if v.has_voted %}<span class="badge bg-success">Проголосовал</span>{% endif %}</li>
+  {% else %}
+    <li class="list-group-item text-muted">Нет голосующих</li>
+  {% endfor %}
+</ul>
+<a class="btn btn-link mt-3" href="{{ url_for('admin_dashboard') }}">Назад</a>
+{% endblock %}

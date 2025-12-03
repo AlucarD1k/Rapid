@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Голосование: {{ election.title }}</h4>
+<form method="post" action="{{ url_for('vote_submit') }}">
+  <div class="mb-3">
+    <label class="form-label">1 место (3 очка)</label>
+    <select name="first" class="form-select" required>
+      <option value="">-- выбрать --</option>
+      {% for c in candidates %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">2 место (2 очка)</label>
+    <select name="second" class="form-select" required>
+      <option value="">-- выбрать --</option>
+      {% for c in candidates %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">3 место (1 очко)</label>
+    <select name="third" class="form-select" required>
+      <option value="">-- выбрать --</option>
+      {% for c in candidates %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary">Подтвердить голос</button>
+</form>
+{% endblock %}

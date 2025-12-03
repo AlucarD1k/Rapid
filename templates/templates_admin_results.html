@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Результаты — {{ election.title }}</h4>
+<table class="table">
+  <thead><tr><th>Кандидат</th><th>Очки</th><th>Первые места</th></tr></thead>
+  <tbody>
+    {% for row in table %}
+      <tr>
+        <td>{{ row.candidate.name }}</td>
+        <td>{{ row.points }}</td>
+        <td>{{ row.firsts }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="{{ url_for('admin_clear_votes', eid=election.id) }}">
+  <button class="btn btn-danger" onclick="return confirm('Очистить все голоса?')">Очистить голоса</button>
+</form>
+<a class="btn btn-link mt-3" href="{{ url_for('admin_dashboard') }}">Назад</a>
+{% endblock %}
