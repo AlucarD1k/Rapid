@@ -44,10 +44,8 @@ class Vote(db.Model):
     rank = db.Column(db.Integer, nullable=False)  # 1,2,3
     election_id = db.Column(db.Integer, db.ForeignKey('election.id'), nullable=False)
 
-# Create DB and seed admin if missing
-# NOTE: Flask 3 removed before_first_request in some contexts; use before_serving for startup tasks.
-@app.before_serving
-def init_db():
+# Initialize DB and seed admin immediately (works across Flask versions)
+def _init_db_and_admin():
     with app.app_context():
         db.create_all()
         admin = User.query.filter_by(username='admin').first()
@@ -55,6 +53,9 @@ def init_db():
             admin = User(username='admin', password_hash=generate_password_hash('admin'), is_admin=True)
             db.session.add(admin)
             db.session.commit()
+
+# Run initialization at import time (safe: will no-op if tables already exist)
+_init_db_and_admin()
 
 # Auth helpers
 def current_user():
@@ -174,7 +175,6 @@ def admin_start(eid):
     for other in Election.query.filter(Election.id != eid).all():
         other.is_active = False
     e.is_active = True
-    # reset votes/have_voted if desired? We'll keep votes unless admin clears.
     db.session.commit()
     flash('Голосование запущено', 'success')
     return redirect(url_for('admin_dashboard'))
@@ -192,7 +192,6 @@ def admin_stop(eid):
 @admin_required
 def admin_results(eid):
     e = Election.query.get_or_404(eid)
-    # compute points: 1 -> 3, 2 -> 2, 3 ->1
     pts = {c.id: 0 for c in e.candidates}
     first_counts = {c.id: 0 for c in e.candidates}
     for v in e.votes:
@@ -210,7 +209,6 @@ def admin_results(eid):
             'points': pts.get(c.id, 0),
             'firsts': first_counts.get(c.id, 0)
         })
-    # sort by points desc, then firsts desc
     table.sort(key=lambda x: (-x['points'], -x['firsts'], x['candidate'].name))
     return render_template('admin_results.html', election=e, table=table)
 
@@ -219,7 +217,6 @@ def admin_results(eid):
 def admin_clear_votes(eid):
     e = Election.query.get_or_404(eid)
     Vote.query.filter_by(election_id=e.id).delete()
-    # reset has_voted for voters of this election
     for u in e.voters:
         u.has_voted = False
     db.session.commit()
@@ -232,7 +229,6 @@ def vote_page():
     if not g.user or g.user.is_admin:
         flash('Требуется вход под голосующим', 'danger')
         return redirect(url_for('login'))
-    # find active election for this user: either election assigned or global active
     election = None
     if g.user.election:
         if g.user.election.is_active:
@@ -274,12 +270,10 @@ def vote_submit():
     if len({first, second, third}) != 3:
         flash('Кандидаты должны быть различными', 'danger')
         return redirect(url_for('vote_page'))
-    # validate ids belong to election
     ids = [c.id for c in election.candidates]
     if not all(x in ids for x in (first, second, third)):
         flash('Некорректный выбор', 'danger')
         return redirect(url_for('vote_page'))
-    # record votes
     db.session.add(Vote(voter_id=g.user.id, candidate_id=first, rank=1, election_id=election.id))
     db.session.add(Vote(voter_id=g.user.id, candidate_id=second, rank=2, election_id=election.id))
     db.session.add(Vote(voter_id=g.user.id, candidate_id=third, rank=3, election_id=election.id))
@@ -291,7 +285,6 @@ def vote_submit():
 @app.route('/vote/result/<int:eid>')
 def vote_result_summary(eid):
     e = Election.query.get_or_404(eid)
-    # show summary for voter: who leads
     pts = {c.id: 0 for c in e.candidates}
     first_counts = {c.id: 0 for c in e.candidates}
     for v in e.votes:
